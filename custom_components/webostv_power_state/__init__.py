@@ -12,6 +12,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import device_registry as dr
 
 from .const import CONF_WEBOSTV_ENTRY_ID, DOMAIN
 
@@ -31,6 +32,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             translation_key="tv_entry_not_loaded",
             translation_placeholders={"title": tv_entry.title},
         )
+
+    # v0.1.0 created a device of its own; the sensor now joins the TV's device
+    dev_reg = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(dev_reg, entry.entry_id):
+        dev_reg.async_update_device(device.id, remove_config_entry_id=entry.entry_id)
 
     @callback
     def _tv_entry_state_changed() -> None:

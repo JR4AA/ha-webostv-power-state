@@ -5,7 +5,7 @@ from typing import Any, cast, override
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -30,7 +30,12 @@ async def async_setup_entry(
     tv_entry = cast(
         ConfigEntry, hass.config_entries.async_get_entry(entry.data[CONF_WEBOSTV_ENTRY_ID])
     )
-    async_add_entities([WebOsTvPowerStateSensor(tv_entry)])
+    # attach to the TV device owned by the webostv entry; a device info would
+    # create a separate device for this entry instead
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (WEBOSTV_DOMAIN, cast(str, tv_entry.unique_id)), tv_entry.entry_id
+    )
+    async_add_entities([WebOsTvPowerStateSensor(tv_entry, device)])
 
 
 class WebOsTvPowerStateSensor(CoordinatorEntity, SensorEntity):
@@ -41,16 +46,15 @@ class WebOsTvPowerStateSensor(CoordinatorEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = OPTIONS
 
-    def __init__(self, tv_entry: ConfigEntry) -> None:
+    def __init__(
+        self, tv_entry: ConfigEntry, device: dr.DeviceEntry | None
+    ) -> None:
         """Attach to the webostv entry's coordinator and device."""
         coordinator = tv_entry.runtime_data
         super().__init__(coordinator)
         self._client = coordinator.client
         self._attr_unique_id = f"{tv_entry.unique_id}_power_state"
-        # identifiers only: the device belongs to the webostv integration
-        self._attr_device_info = DeviceInfo(
-            identifiers={(WEBOSTV_DOMAIN, cast(str, tv_entry.unique_id))}
-        )
+        self.device_entry = device
         self._unknown_logged: set[str] = set()
 
     @property
