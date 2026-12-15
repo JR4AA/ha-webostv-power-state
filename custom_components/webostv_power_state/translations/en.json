@@ -1,0 +1,35 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LG webOS TV power state",
+        "description": "Add a power state sensor to a TV set up with the LG webOS TV integration.",
+        "data": { "webostv_entry_id": "TV" }
+      }
+    },
+    "abort": {
+      "no_tvs": "No LG webOS TV is set up. Add the TV with the LG webOS TV integration first.",
+      "already_configured": "Every LG webOS TV already has a power state sensor."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "power_state": {
+        "name": "Power state",
+        "state": {
+          "active": "Active",
+          "screen_saver": "Screen saver",
+          "screen_off": "Screen off",
+          "active_standby": "Active standby",
+          "suspend": "Suspend",
+          "power_off": "Power off",
+          "disconnected": "Disconnected"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "tv_entry_missing": { "message": "The LG webOS TV config entry no longer exists." },
+    "tv_entry_not_loaded": { "message": "Waiting for the LG webOS TV integration ({title}) to load." }
+  }
+}
